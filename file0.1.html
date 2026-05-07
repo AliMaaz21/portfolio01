@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ali Maaz | Machine Logic • Frontend • AI/ML</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- jsPDF for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0f;
+            color: #e0e0e0;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        /* Scanline Overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0, 255, 255, 0.02) 0px, rgba(0, 255, 255, 0.02) 2px, transparent 2px, transparent 6px);
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Animated Grid Background */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: -1;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(40px, 40px); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff5500;
+            border-radius: 10px;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1rem 8%;
+            background: rgba(5, 5, 10, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ff5500;
+            box-shadow: 0 0 15px rgba(255, 85, 0, 0.2);
+        }
+
+        .logo {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #ff5500;
+            text-shadow: 0 0 5px #ff5500;
+            letter-spacing: 2px;
+        }
+
+        .logo span {
+            color: #00ccff;
+            text-shadow: 0 0 5px #00ccff;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: #ccc;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: 0.3s;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .nav-links a:hover {
+            color: #ff5500;
+            text-shadow: 0 0 5px #ff5500;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 0 8%;
+            padding-top: 80px;
+            gap: 4rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-content {
+            flex: 1;
+        }
+
+        .badge {
+            display: inline-block;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            color: #00ccff;
+            border: 1px solid #00ccff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 1.5rem;
+            letter-spacing: 2px;
+            box-shadow: 0 0 8px rgba(0, 204, 255, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; box-shadow: 0 0 15px rgba(0, 204, 255, 0.6); }
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        .glitch {
+            font-size: 4rem;
+            font-weight: 800;
+            position: relative;
+            text-shadow: 0.05em 0 0 rgba(255, 85, 0, 0.75), -0.025em -0.05em 0 rgba(0, 204, 255, 0.75);
+            animation: glitch 0.3s infinite;
+        }
+
+        @keyframes glitch {
+            0% { text-shadow: 0.05em 0 0 rgba(255, 85, 0, 0.75), -0.025em -0.05em 0 rgba(0, 204, 255, 0.75); }
+            50% { text-shadow: -0.05em -0.025em 0 rgba(255, 85, 0, 0.75), 0.025em 0.05em 0 rgba(0, 204, 255, 0.75); }
+            100% { text-shadow: 0.05em 0 0 rgba(255, 85, 0, 0.75), -0.025em -0.05em 0 rgba(0, 204, 255, 0.75); }
+        }
+
+        .typing-text {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.3rem;
+            color: #00ccff;
+            margin: 1rem 0;
+            border-right: 2px solid #ff5500;
+            display: inline-block;
+            white-space: nowrap;
+            overflow: hidden;
+            animation: typing 3s steps(40, end), blink 0.7s step-end infinite;
+        }
+
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        @keyframes blink {
+            from, to { border-color: transparent; }
+            50% { border-color: #ff5500; }
+        }
+
+        .hero-content p {
+            font-size: 1rem;
+            color: #aaa;
+            margin: 1.5rem 0;
+            max-width: 500px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+            font-family: 'Space Mono', monospace;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #ff5500;
+            color: #0a0a0f;
+            border: 1px solid #ff5500;
+            box-shadow: 0 0 10px rgba(255, 85, 0, 0.5);
+        }
+
+        .btn-primary:hover {
+            background: transparent;
+            color: #ff5500;
+            box-shadow: 0 0 20px rgba(255, 85, 0, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            border: 1px solid #00ccff;
+            color: #00ccff;
+            background: transparent;
+        }
+
+        .btn-outline:hover {
+            background: #00ccff;
+            color: #0a0a0f;
+            box-shadow: 0 0 20px rgba(0, 204, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .hero-image {
+            flex: 0.8;
+            text-align: center;
+        }
+
+        .hero-image img {
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ff5500;
+            box-shadow: 0 0 30px rgba(255, 85, 0, 0.4);
+            filter: grayscale(20%);
+            transition: 0.3s;
+        }
+
+        .hero-image img:hover {
+            filter: grayscale(0%);
+            box-shadow: 0 0 50px rgba(0, 204, 255, 0.6);
+            border-color: #00ccff;
+        }
+
+        /* Section Styles */
+        section {
+            padding: 80px 8%;
+        }
+
+        .section-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 2rem;
+            margin-bottom: 3rem;
+            color: #ff5500;
+            border-left: 3px solid #ff5500;
+            padding-left: 1rem;
+            letter-spacing: -1px;
+        }
+
+        /* Skills Grid - Machine Style */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            max-width: 1000px;
+        }
+
+        .skill-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            background: rgba(10, 10, 15, 0.8);
+            border: 1px solid #333;
+            padding: 1.2rem;
+            text-align: center;
+            border-radius: 8px;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, #ff5500, #00ccff);
+            transition: 0.5s;
+        }
+
+        .skill-card:hover::before {
+            left: 100%;
+        }
+
+        .skill-card:hover {
+            border-color: #ff5500;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(255, 85, 0, 0.2);
+        }
+
+        .skill-card i {
+            font-size: 2.2rem;
+            color: #00ccff;
+        }
+
+        .skill-card span {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Projects Grid */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .project-card {
+            background: rgba(10, 10, 15, 0.9);
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 2rem;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .project-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: linear-gradient(90deg, #ff5500, #00ccff);
+            transition: 0.3s;
+        }
+
+        .project-card:hover::after {
+            width: 100%;
+        }
+
+        .project-card:hover {
+            border-color: #ff5500;
+            transform: translateY(-5px);
+        }
+
+        .project-card i {
+            font-size: 2.5rem;
+            color: #ff5500;
+            margin-bottom: 1rem;
+        }
+
+        .project-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .project-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #00ccff;
+            text-decoration: none;
+            margin-top: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        .project-link:hover {
+            gap: 12px;
+            color: #ff5500;
+        }
+
+        /* Education */
+        .edu-grid {
+            max-width: 800px;
+        }
+
+        .edu-item {
+            background: rgba(10, 10, 15, 0.8);
+            border: 1px solid #222;
+            padding: 1.3rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .edu-item:hover {
+            border-color: #00ccff;
+            transform: translateX(5px);
+        }
+
+        .edu-item i {
+            color: #ff5500;
+            margin-right: 10px;
+            width: 25px;
+        }
+
+        /* Contact */
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .contact-card {
+            background: rgba(10, 10, 15, 0.9);
+            border: 1px solid #333;
+            padding: 1rem 2rem;
+            border-radius: 40px;
+            text-decoration: none;
+            color: #ccc;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+        }
+
+        .contact-card:hover {
+            border-color: #ff5500;
+            color: #ff5500;
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(255, 85, 0, 0.3);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid #222;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            .hero-content h1, .glitch {
+                font-size: 2.5rem;
+            }
+            .typing-text {
+                font-size: 0.9rem;
+                white-space: normal;
+            }
+            section {
+                padding: 60px 5%;
+            }
+        }
+
+        .mobile-menu {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #ff5500;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu {
+                display: block;
+            }
+            .nav-links {
+                position: absolute;
+                top: 65px;
+                left: 0;
+                width: 100%;
+                background: #0a0a0f;
+                flex-direction: column;
+                padding: 2rem;
+                text-align: center;
+                gap: 1rem;
+                transform: translateY(-150%);
+                transition: 0.3s;
+                border-bottom: 1px solid #ff5500;
+            }
+            .nav-links.active {
+                transform: translateY(0);
+            }
+        }
+
+        /* Fade In Animation */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: 0.8s;
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Status LED */
+        .status-led {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            font-family: 'Space Mono', monospace;
+            margin-left: 10px;
+        }
+        .led {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00ff00;
+            box-shadow: 0 0 5px #00ff00;
+            animation: blinkLed 1s infinite;
+        }
+        @keyframes blinkLed {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+
+    <nav>
+        <div class="logo">ALI<span>MAAZ</span>_<span class="status-led"><span class="led"></span> ONLINE</span></div>
+        <div class="mobile-menu" onclick="toggleMenu()">
+            <i class="fas fa-microchip"></i>
+        </div>
+        <div class="nav-links" id="navLinks">
+            <a href="#home"> HOME</a>
+            <a href="#skills"> SKILLS</a>
+            <a href="#projects"> PROJECTS</a>
+            <a href="#education"> EDUCATION</a>
+            <a href="#contact"> CONTACT</a>
+        </div>
+    </nav>
+
+    <section id="home" class="hero">
+        <div class="hero-content fade-in">
+            <div class="badge">✦ SYSTEM ONLINE ✦</div>
+            <div class="glitch">Ali Maaz</div>
+            <div class="typing-text">&lt;Frontend Dev // ML/DL Enthusiast /&gt;</div>
+            <p>AI student building digital experiences & machine intelligence. I specialize in Machine Learning, Deep Learning, and modern web development. Client work completed. Ready for next mission.</p>
+            <div class="btn-group">
+                <a href="#contact" class="btn btn-primary"><i class="fas fa-bolt"></i> CONNECT</a>
+                <button class="btn btn-outline" id="resumeBtn"><i class="fas fa-download"></i> RESUME ↓</button>
+            </div>
+        </div>
+        <div class="hero-image fade-in">
+            <img src="linkedin pic.png" onerror="this.src='https://via.placeholder.com/280x280/1a1a2a/ff5500?text=ALI+MAAZ'">
+        </div>
+    </section>
+
+    <section id="skills">
+        <h2 class="section-title fade-in">// TOOLKIT //</h2>
+        <div class="skills-grid">
+            <div class="skill-card fade-in"><i class="fab fa-html5"></i><span>HTML5</span></div>
+            <div class="skill-card fade-in"><i class="fab fa-css3-alt"></i><span>CSS3</span></div>
+            <div class="skill-card fade-in"><i class="fab fa-react"></i><span>React</span></div>
+            <div class="skill-card fade-in"><i class="fab fa-js"></i><span>JavaScript</span></div>
+            <div class="skill-card fade-in"><i class="fas fa-database"></i><span>SQL</span></div>
+            <div class="skill-card fade-in"><i class="fab fa-python"></i><span>Python</span></div>
+            <div class="skill-card fade-in"><i class="fas fa-brain"></i><span>Machine Learning</span></div>
+            <div class="skill-card fade-in"><i class="fas fa-microchip"></i><span>Deep Learning</span></div>
+            <div class="skill-card fade-in"><i class="fas fa-table"></i><span>MS Access</span></div>
+            <div class="skill-card fade-in"><i class="fas fa-cloud"></i><span>Oracle</span></div>
+            <div class="skill-card fade-in"><i class="fas fa-users"></i><span>Leadership</span></div>
+        </div>
+    </section>
+
+    <section id="projects">
+        <h2 class="section-title fade-in">// DEPLOYED UNITS //</h2>
+        <div class="projects-grid">
+            <div class="project-card fade-in">
+                <i class="fas fa-globe"></i>
+                <h3>Custom Website</h3>
+                <p>Fully responsive modern web interface with optimized performance.</p>
+                <a href="https://alikhail.netlify.app" target="_blank" class="project-link">LAUNCH →</a>
+            </div>
+            <div class="project-card fade-in">
+                <i class="fas fa-laptop-code"></i>
+                <h3>Frontend System</h3>
+                <p>Interactive UI with advanced animations and clean architecture.</p>
+                <a href="https://splendorous-kheer-028e18.netlify.app" target="_blank" class="project-link">LAUNCH →</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="education">
+        <h2 class="section-title fade-in">// PROCESSOR LOG //</h2>
+        <div class="edu-grid">
+            <div class="edu-item fade-in"><i class="fas fa-graduation-cap"></i> BS Artificial Intelligence — 6th Semester (Active)</div>
+            <div class="edu-item fade-in"><i class="fas fa-diploma"></i> DIT Diploma — Technical Board Peshawar</div>
+            <div class="edu-item fade-in"><i class="fas fa-certificate"></i> IT Essentials — Cisco Networking Academy</div>
+            <div class="edu-item fade-in"><i class="fas fa-microchip"></i> Introduction to Modern AI — Cisco</div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <h2 class="section-title fade-in">// TRANSMISSION //</h2>
+        <div class="contact-info">
+            <a href="mailto:alimaaz6565@gmail.com" class="contact-card fade-in"><i class="fas fa-envelope"></i> alimaaz6565</a>
+            <a href="https://www.linkedin.com/in/ali-maaz-30431a301" target="_blank" class="contact-card fade-in"><i class="fab fa-linkedin"></i> linkedin</a>
+            <a href="https://github.com/alimaaz-Dev" target="_blank" class="contact-card fade-in"><i class="fab fa-github"></i> github</a>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2025 Ali Maaz // Pashto • Urdu • English (Fluent) // <i class="fas fa-gamepad"></i> Gaming // <i class="fas fa-microchip"></i> Exploring Ideas</p>
+        <p style="margin-top: 8px; font-size: 0.7rem;">// SYSTEM STATUS: OPERATIONAL //</p>
+    </footer>
+
+    <script>
+        // Mobile menu
+        function toggleMenu() {
+            document.getElementById('navLinks').classList.toggle('active');
+        }
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if(target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                    if(window.innerWidth <= 768) {
+                        document.getElementById('navLinks').classList.remove('active');
+                    }
+                }
+            });
+        });
+
+        // Resume Download Functionality
+        document.getElementById('resumeBtn').addEventListener('click', function() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Load the profile image
+            const img = new Image();
+            img.crossOrigin = 'Anonymous';
+            img.onload = function() {
+                // Add image to PDF (x, y, width, height)
+                doc.addImage(img, 'PNG', 20, 20, 40, 40);
+
+                // Add text content
+                doc.setFontSize(20);
+                doc.text('ALI MAAZ - RESUME', 70, 30);
+
+                doc.setFontSize(12);
+                let y = 60;
+                const lineHeight = 7;
+
+                doc.text('Contact: alimaaz6565@gmail.com', 20, y);
+                y += lineHeight;
+                doc.text('LinkedIn: linkedin.com/in/ali-maaz-30431a301', 20, y);
+                y += lineHeight;
+                doc.text('GitHub: github.com/alimaaz-Dev', 20, y);
+                y += lineHeight * 2;
+
+                doc.setFontSize(14);
+                doc.text('EDUCATION', 20, y);
+                y += lineHeight;
+                doc.setFontSize(12);
+                doc.text('- BS Artificial Intelligence (6th Semester)', 20, y);
+                y += lineHeight;
+                doc.text('- DIT Diploma - Technical Board Peshawar', 20, y);
+                y += lineHeight;
+                doc.text('- IT Essentials - Cisco Networking Academy', 20, y);
+                y += lineHeight;
+                doc.text('- Introduction to Modern AI - Cisco', 20, y);
+                y += lineHeight * 2;
+
+                doc.setFontSize(14);
+                doc.text('TECHNICAL SKILLS', 20, y);
+                y += lineHeight;
+                doc.setFontSize(12);
+                doc.text('HTML, CSS, React, JavaScript, SQL, Python, MS Access, Oracle,', 20, y);
+                y += lineHeight;
+                doc.text('Machine Learning, Deep Learning, Leadership', 20, y);
+                y += lineHeight * 2;
+
+                doc.setFontSize(14);
+                doc.text('PROJECTS', 20, y);
+                y += lineHeight;
+                doc.setFontSize(12);
+                doc.text('- Custom Website: alikhail.netlify.app', 20, y);
+                y += lineHeight;
+                doc.text('- Frontend Website: splendorous-kheer-028e18.netlify.app', 20, y);
+                y += lineHeight * 2;
+
+                doc.setFontSize(14);
+                doc.text('LANGUAGES', 20, y);
+                y += lineHeight;
+                doc.setFontSize(12);
+                doc.text('Pashto | Urdu | English (Fluent)', 20, y);
+                y += lineHeight * 2;
+
+                doc.setFontSize(14);
+                doc.text('HOBBIES', 20, y);
+                y += lineHeight;
+                doc.setFontSize(12);
+                doc.text('Gaming | Exploring New Ideas & Technologies', 20, y);
+
+                // Save the PDF
+                doc.save('Ali_Maaz_Resume.pdf');
+            };
+            img.src = 'pic/linkedin pic.png';
+        });
+
+        // Fade in on scroll
+        const faders = document.querySelectorAll('.fade-in');
+        const appearOptions = { threshold: 0.1, rootMargin: "0px 0px -50px 0px" };
+        const appearOnScroll = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, appearOptions);
+        faders.forEach(fader => appearOnScroll.observe(fader));
+
+        // Typing animation trigger
+        setTimeout(() => {
+            const typing = document.querySelector('.typing-text');
+            if(typing) typing.style.animation = 'typing 3s steps(40, end), blink 0.7s step-end infinite';
+        }, 500);
+    </script>
+</body>
+</html>
